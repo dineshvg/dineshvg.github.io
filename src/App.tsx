@@ -3,18 +3,17 @@ import {
   MapPin,
   Mail,
   ArrowUpRight,
-  Plus,
   Sun,
   Moon,
-  Layers,
   Boxes,
   KeyRound,
-  Cpu,
   ShieldCheck,
   Bot,
   Award,
   ChevronDown,
   Download,
+  Sparkles,
+  LayoutDashboard,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { content, type Experience, type Language, type Project, type Translations } from './content';
@@ -55,289 +54,181 @@ const initialMode = (): AppearanceMode => {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
-/** Phrases set in the accent italic inside the profile statement. */
-const emphasis: Record<Language, string[]> = {
-  en: ['Software Architect and Lead Android Developer', 'Telematics Infrastructure', 'secure mobile architectures'],
-  de: ['Softwarearchitekt und Lead Android Developer', 'Telematikinfrastruktur', 'sichere mobile Architekturen'],
-};
-
-const emphasize = (text: string, phrases: string[]) => {
-  const pattern = new RegExp(`(${phrases.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
-  return text.split(pattern).map((part, i) =>
-    phrases.includes(part) ? (
-      <em key={i} className="text-ink italic">
-        {part}
-      </em>
-    ) : (
-      <React.Fragment key={i}>{part}</React.Fragment>
-    ),
-  );
-};
-
 const reveal = {
-  initial: { opacity: 0, y: 18 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-const projectIcon = (type: Project['iconType'], size = 20) => {
+const projectIcon = (type: Project['iconType'], size = 18) => {
+  const props = { size, strokeWidth: 1.75 };
   switch (type) {
     case 'kmp':
-      return <Boxes size={size} strokeWidth={1.6} />;
+      return <Boxes {...props} />;
     case 'auth':
-      return <KeyRound size={size} strokeWidth={1.6} />;
-    case 'server':
-      return <Cpu size={size} strokeWidth={1.6} />;
-    case 'ehealth':
-      return <ShieldCheck size={size} strokeWidth={1.6} />;
+      return <KeyRound {...props} />;
     case 'ai':
-      return <Bot size={size} strokeWidth={1.6} />;
+      return <Bot {...props} />;
+    case 'board':
+      return <LayoutDashboard {...props} />;
     default:
-      return <Layers size={size} strokeWidth={1.6} />;
+      return <ShieldCheck {...props} />;
   }
 };
 
 /* ---------- Small building blocks ---------- */
 
-const MonoLabel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <span className={`font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${className}`}>{children}</span>
+const Eyebrow: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <span className={`font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] ${className}`}>{children}</span>
 );
 
-const SectionHeader: React.FC<{ index: string; title: string }> = ({ index, title }) => (
-  <div className="mb-10 md:mb-14">
-    <div className="flex items-center gap-4 mb-4">
-      <MonoLabel className="text-accent">{index}</MonoLabel>
-      <span className="h-px flex-1 bg-line" />
-    </div>
-    <h2 className="font-serif text-[2rem] md:text-[2.75rem] leading-[1.05] tracking-[-0.02em] font-[420]">{title}</h2>
-  </div>
-);
-
-const Disclosure: React.FC<{ items: string[]; labels: Translations['ui'] }> = ({ items, labels }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-5 disclosure-container">
-      <button
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        className="group inline-flex items-center gap-2 text-[13px] font-medium text-accent hover:text-ink transition-colors print-hidden"
-      >
-        <span className="grid place-items-center w-5 h-5 rounded-full border border-current">
-          <Plus size={12} className={`transition-transform duration-300 ${open ? 'rotate-45' : ''}`} />
-        </span>
-        {open ? labels.readLess : labels.readMore}
-      </button>
-      <AnimatePresence initial={false}>
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-hidden disclosure-content"
-        >
-          <ul className="mt-4 space-y-2.5 rounded-xl bg-chip/70 p-5">
-            {items.map((d, i) => (
-              <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-2">
-                <span className="mt-[9px] h-px w-3 shrink-0 bg-muted" />
-                {d}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-};
-
-const Highlights: React.FC<{ items: string[]; columns?: boolean }> = ({ items, columns }) => (
-  <ul className={`grid gap-x-8 gap-y-2.5 ${columns ? 'md:grid-cols-2' : ''}`}>
-    {items.map((h, i) => (
-      <li key={i} className="flex gap-3 text-[14.5px] leading-relaxed text-ink-2">
-        <span className="mt-[10px] h-[5px] w-[5px] shrink-0 rotate-45 bg-accent" />
-        {h}
-      </li>
-    ))}
-  </ul>
+const Section: React.FC<{ id: string; index: string; title: string; children: React.ReactNode; className?: string }> = ({
+  id,
+  index,
+  title,
+  children,
+  className = '',
+}) => (
+  <section id={id} className={`scroll-mt-24 py-14 md:py-20 ${className}`}>
+    <motion.div {...reveal} className="mb-10 flex items-baseline gap-4 md:mb-12">
+      <Eyebrow className="text-accent">{index}</Eyebrow>
+      <h2 className="text-[1.75rem] font-semibold tracking-[-0.035em] md:text-[2.25rem]">{title}</h2>
+    </motion.div>
+    {children}
+  </section>
 );
 
 const Tags: React.FC<{ tags: string[] }> = ({ tags }) => (
   <ul className="flex flex-wrap gap-1.5">
     {tags.map(tag => (
-      <li key={tag} className="rounded-md bg-chip px-2 py-1 font-mono text-[11px] text-ink-2">
+      <li key={tag} className="rounded-md border border-line bg-chip px-2 py-0.5 font-mono text-[11px] text-ink-2">
         {tag}
       </li>
     ))}
   </ul>
 );
 
-/** White tile so logos read the same in light and dark mode; wide wordmarks get a wider tile. */
-const LogoTile: React.FC<{ src: string; alt: string; className?: string }> = ({ src, alt, className = '' }) => (
-  <span className={`inline-flex h-12 min-w-12 ${className} shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-1.5`}>
-    <img src={src} alt={alt} className="max-h-full max-w-[84px] object-contain" loading="lazy" />
+/** White tile so logos read the same in light and dark mode. */
+const LogoTile: React.FC<{ src: string; alt: string }> = ({ src, alt }) => (
+  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-white p-1">
+    <img src={src} alt={alt} className="max-h-full max-w-full object-contain" loading="lazy" />
   </span>
+);
+
+const card = 'rounded-2xl border border-line bg-surface';
+
+/* ---------- Work ---------- */
+
+const FeaturedProject: React.FC<{ project: Project }> = ({ project }) => (
+  <motion.article {...reveal} className={`${card} relative overflow-hidden p-6 md:col-span-2 md:p-9`}>
+    <div aria-hidden className="hero-glow opacity-70" />
+    <div className="relative grid gap-8 md:grid-cols-[1.25fr_1fr] md:gap-10">
+      <div className="flex flex-col">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-ink">
+            {projectIcon(project.iconType)}
+          </span>
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-medium text-accent">{project.badge}</span>
+        </div>
+        <h3 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] md:text-[2rem]">{project.title}</h3>
+        <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">{project.description}</p>
+        <ul className="mt-5 space-y-2">
+          {project.highlights.map(h => (
+            <li key={h} className="flex items-center gap-2.5 text-[14px] text-ink-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              {h}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto pt-6">
+          <Tags tags={project.tags} />
+        </div>
+      </div>
+      {project.callout && (
+        <div className="flex flex-col justify-between rounded-xl border border-accent/25 bg-accent-soft/60 p-6">
+          <div>
+            <Eyebrow className="inline-flex items-center gap-1.5 text-accent">
+              <Sparkles size={12} /> {project.callout.label}
+            </Eyebrow>
+            <h4 className="mt-3 text-[1.15rem] font-semibold tracking-[-0.02em]">{project.callout.title}</h4>
+            <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{project.callout.text}</p>
+          </div>
+          <div className="mt-6 border-t border-accent/20 pt-5">
+            <p className="font-mono text-[1.65rem] font-medium tracking-[-0.03em] text-ink">{project.callout.metric}</p>
+            <p className="text-[12.5px] text-muted">{project.callout.metricLabel}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  </motion.article>
+);
+
+const ProjectCard: React.FC<{ project: Project }> = ({ project }) => (
+  <motion.article
+    {...reveal}
+    className={`${card} group flex flex-col p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card`}
+  >
+    <div className="mb-5 flex items-center justify-between">
+      <span className="grid h-9 w-9 place-items-center rounded-lg bg-chip text-accent transition-colors group-hover:bg-accent group-hover:text-accent-ink">
+        {projectIcon(project.iconType)}
+      </span>
+      <Eyebrow className="text-muted">{project.badge}</Eyebrow>
+    </div>
+    <h3 className="text-[1.15rem] font-semibold leading-snug tracking-[-0.02em]">{project.title}</h3>
+    <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{project.description}</p>
+    {project.highlights.length > 0 && (
+      <ul className="mt-4 space-y-1.5">
+        {project.highlights.map(h => (
+          <li key={h} className="flex items-start gap-2.5 text-[13.5px] leading-snug text-ink-2">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" />
+            {h}
+          </li>
+        ))}
+      </ul>
+    )}
+    <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-6">
+      <Tags tags={project.tags} />
+      {project.link && (
+        <a
+          href={project.link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent(`project-${project.id}`)}
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-ink transition-colors print-hidden"
+        >
+          {project.link.label}
+          <ArrowUpRight size={14} />
+        </a>
+      )}
+    </div>
+  </motion.article>
 );
 
 /* ---------- Experience ---------- */
 
-const ExperienceItem: React.FC<{ exp: Experience; labels: Translations['ui']; current: boolean; last: boolean }> = ({
-  exp,
-  labels,
-  current,
-  last,
-}) => (
-  <motion.li {...reveal} className="grid md:grid-cols-[150px_1fr] md:gap-8">
-    <div className="pb-3 md:pb-0 md:pt-1.5">
-      <MonoLabel className="text-muted">{exp.period}</MonoLabel>
+const ExperienceRow: React.FC<{ exp: Experience; current: boolean }> = ({ exp, current }) => (
+  <motion.li
+    {...reveal}
+    className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-5"
+  >
+    {experienceLogos[exp.id] ? <LogoTile src={experienceLogos[exp.id]} alt={exp.company} /> : <span />}
+    <div className="min-w-0">
+      <h3 className="flex flex-wrap items-center gap-x-2 text-[15.5px] font-semibold tracking-[-0.015em]">
+        {exp.role}
+        <span className="font-normal text-muted">· {exp.company}</span>
+        {current && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />}
+      </h3>
+      <p className="mt-0.5 text-[14px] leading-relaxed text-ink-2">{exp.summary}</p>
     </div>
-    <div className={`relative border-l border-line pl-7 md:pl-9 ${last ? 'pb-2' : 'pb-14'}`}>
-      <span
-        className={`absolute -left-[6px] top-2 h-[11px] w-[11px] rounded-full ring-4 ring-paper ${
-          current ? 'bg-accent' : 'border-2 border-muted bg-paper'
-        }`}
-      />
-      <div className="flex items-start gap-4 mb-4">
-        {experienceLogos[exp.id] && <LogoTile src={experienceLogos[exp.id]} alt={exp.company} />}
-        <div className="min-w-0">
-          <h3 className="font-serif text-[1.4rem] md:text-[1.6rem] leading-tight tracking-[-0.01em] font-[450]">
-            {exp.role}
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-            <span className="font-medium text-ink-2">{exp.company}</span>
-            <span aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin size={12} /> {exp.location}
-            </span>
-          </p>
-        </div>
-      </div>
-      <p className="mb-5 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">{exp.description}</p>
-      <Highlights items={exp.highlights} />
-      {exp.certificateUrl && (
-        <a
-          href={exp.certificateUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium text-ink hover:border-accent transition-colors"
-        >
-          <img src={isaqb} alt="" className="h-6 w-6" />
-          iSAQB CPSA-F
-          <ArrowUpRight size={14} className="text-muted" />
-        </a>
-      )}
-      {exp.details && <Disclosure items={exp.details} labels={labels} />}
+    <div className="col-start-2 font-mono text-[12px] text-muted sm:col-start-3 sm:text-right">
+      {exp.period}
+      <span className="hidden sm:block">{exp.location}</span>
     </div>
   </motion.li>
 );
 
-/* ---------- Projects ---------- */
-
-const ProjectLinks: React.FC<{ project: Project }> = ({ project }) =>
-  project.links && project.links.length > 0 ? (
-    <div className="flex flex-wrap gap-2">
-      {project.links.map(link => (
-        <a
-          key={link.url}
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-paper hover:bg-accent hover:text-accent-ink transition-colors"
-        >
-          {link.label}
-          <ArrowUpRight size={14} />
-        </a>
-      ))}
-    </div>
-  ) : null;
-
-const ProjectMeta: React.FC<{ project: Project }> = ({ project }) => (
-  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-    <span className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[12px] font-medium text-accent">
-      {project.badge}
-    </span>
-    {project.period && <MonoLabel className="text-muted">{project.period}</MonoLabel>}
-  </div>
-);
-
-const FeaturedProject: React.FC<{ project: Project; labels: Translations['ui'] }> = ({ project, labels }) => (
-  <motion.article
-    {...reveal}
-    className="relative overflow-hidden rounded-[28px] border border-line bg-surface p-7 md:p-10 shadow-card"
-  >
-    <div
-      aria-hidden
-      className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent opacity-[0.07] blur-2xl"
-    />
-    <div className="relative">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-ink">
-            {projectIcon(project.iconType, 22)}
-          </span>
-          <div>
-            <MonoLabel className="text-accent">{labels.featured}</MonoLabel>
-            <p className="text-sm text-muted">{project.category}</p>
-          </div>
-        </div>
-        <ProjectMeta project={project} />
-      </div>
-      <h3 className="mb-4 max-w-[24ch] font-serif text-[1.85rem] md:text-[2.35rem] leading-[1.08] tracking-[-0.02em] font-[430]">
-        {project.title}
-      </h3>
-      <p className="mb-7 max-w-[70ch] text-[15.5px] leading-relaxed text-ink-2">{project.description}</p>
-      <Highlights items={project.highlights} columns />
-      <div className="mt-7">
-        <Tags tags={project.tags} />
-      </div>
-      {project.aiWork && (
-        <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/[0.04] p-6 md:p-7">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent">
-              {projectIcon('ai', 18)}
-            </span>
-            <div>
-              <MonoLabel className="text-accent">{project.aiWork.label}</MonoLabel>
-              <h4 className="font-serif text-[1.3rem] leading-tight tracking-[-0.01em]">{project.aiWork.title}</h4>
-            </div>
-          </div>
-          <p className="mb-5 max-w-[70ch] text-[15px] leading-relaxed text-ink-2">{project.aiWork.description}</p>
-          <Highlights items={project.aiWork.highlights} columns />
-        </div>
-      )}
-      {project.details && <Disclosure items={project.details} labels={labels} />}
-    </div>
-  </motion.article>
-);
-
-const ProjectCard: React.FC<{ project: Project; labels: Translations['ui'] }> = ({ project, labels }) => (
-  <motion.article
-    {...reveal}
-    className="group flex flex-col rounded-[22px] border border-line bg-surface p-6 md:p-7 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card hover:border-accent/40"
-  >
-    <div className="mb-5 flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-ink">
-        {projectIcon(project.iconType)}
-      </span>
-      <MonoLabel className="text-muted leading-snug">{project.category}</MonoLabel>
-    </div>
-    <h3 className="mb-3 font-serif text-[1.35rem] leading-snug tracking-[-0.01em] font-[460]">{project.title}</h3>
-    <div className="mb-4">
-      <ProjectMeta project={project} />
-    </div>
-    <p className="mb-5 text-[14.5px] leading-relaxed text-ink-2">{project.description}</p>
-    <Highlights items={project.highlights} />
-    <div className="mt-6">
-      <Tags tags={project.tags} />
-    </div>
-    {project.details && <Disclosure items={project.details} labels={labels} />}
-    {project.links && (
-      <div className="mt-6 border-t border-line pt-5 print-hidden">
-        <ProjectLinks project={project} />
-      </div>
-    )}
-  </motion.article>
-);
-
-/* ---------- Chrome: controls, nav ---------- */
+/* ---------- Chrome: controls, contact ---------- */
 
 const Controls: React.FC<{
   lang: Language;
@@ -349,25 +240,25 @@ const Controls: React.FC<{
   onDownload: () => void;
   isGeneratingPdf: boolean;
 }> = ({ lang, setLang, mode, setMode, label, downloadLabel, onDownload, isGeneratingPdf }) => (
-  <div className="flex items-center gap-2 print:hidden" data-html2canvas-ignore="true">
+  <div className="flex items-center gap-1.5 print:hidden" data-html2canvas-ignore="true">
     <button
       onClick={onDownload}
       disabled={isGeneratingPdf}
       aria-label={downloadLabel}
       title={downloadLabel}
-      className={`inline-flex h-[30px] items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[11px] font-medium transition-colors uppercase tracking-wider ${
-        isGeneratingPdf ? 'text-muted cursor-wait opacity-70' : 'text-ink-2 hover:text-ink hover:border-accent'
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-mono text-[11px] font-medium uppercase tracking-wider transition-colors ${
+        isGeneratingPdf ? 'cursor-wait text-muted opacity-70' : 'text-ink-2 hover:border-accent hover:text-ink'
       }`}
     >
       <Download size={13} className={isGeneratingPdf ? 'animate-bounce' : ''} /> {isGeneratingPdf ? '...' : 'PDF'}
     </button>
-    <div className="flex rounded-full border border-line bg-surface p-0.5 font-mono text-[11px] font-medium">
+    <div className="flex h-8 items-center rounded-full border border-line bg-surface p-0.5 font-mono text-[11px] font-medium">
       {(['en', 'de'] as const).map(l => (
         <button
           key={l}
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 uppercase tracking-wider transition-colors ${
+          className={`h-full rounded-full px-2.5 uppercase tracking-wider transition-colors ${
             lang === l ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
           }`}
         >
@@ -378,32 +269,10 @@ const Controls: React.FC<{
     <button
       onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
       aria-label={label}
-      className="grid h-[30px] w-[30px] place-items-center rounded-full border border-line bg-surface text-ink-2 hover:text-ink transition-colors"
+      className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:text-ink"
     >
       {mode === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
     </button>
-  </div>
-);
-
-const SocialLinks: React.FC = () => (
-  <div className="flex items-center gap-2">
-    {[
-      { href: links.github, label: 'GitHub', icon: <GitHubIcon size={16} /> },
-      { href: links.linkedin, label: 'LinkedIn', icon: <LinkedInIcon size={16} /> },
-      { href: `mailto:${links.email}`, label: 'Email', icon: <Mail size={16} /> },
-    ].map(l => (
-      <a
-        key={l.label}
-        href={l.href}
-        aria-label={l.label}
-        target={l.href.startsWith('http') ? '_blank' : undefined}
-        onClick={() => trackEvent(`social-${l.label.toLowerCase()}`)}
-        rel="noopener noreferrer"
-        className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent transition-colors"
-      >
-        {l.icon}
-      </a>
-    ))}
   </div>
 );
 
@@ -427,8 +296,7 @@ const Availability: React.FC<{ text: string; labels: Translations['ui'] }> = ({ 
   }, [open]);
 
   const mailto = `mailto:${links.email}?subject=${encodeURIComponent(labels.emailSubject)}`;
-  const item =
-    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] text-ink hover:bg-chip transition-colors';
+  const item = 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] text-ink hover:bg-chip transition-colors';
 
   return (
     <div ref={ref} className="relative inline-block">
@@ -437,7 +305,7 @@ const Availability: React.FC<{ text: string; labels: Translations['ui'] }> = ({ 
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex items-center gap-2 rounded-2xl border border-accent/30 bg-accent-soft px-3 py-1.5 text-left text-[12px] font-medium leading-snug text-accent transition-colors hover:border-accent sm:text-[12.5px]"
+        className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-left text-[12.5px] font-medium leading-snug text-accent transition-colors hover:border-accent"
       >
         <span className="relative flex h-2 w-2 shrink-0">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
@@ -489,7 +357,7 @@ const Availability: React.FC<{ text: string; labels: Translations['ui'] }> = ({ 
 };
 
 const useActiveSection = (ids: string[]) => {
-  const [active, setActive] = useState(ids[0]);
+  const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     const observer = new IntersectionObserver(
       entries => {
@@ -509,12 +377,12 @@ const useActiveSection = (ids: string[]) => {
 
 /* ---------- Page ---------- */
 
-const NAV_IDS = ['ai', 'experience', 'projects', 'skills', 'education', 'languages', 'contact'];
+const NAV_IDS = ['work', 'experience', 'skills', 'background', 'contact'] as const;
 
 const App: React.FC = () => {
   const [lang, setLangState] = useState<Language>(initialLanguage);
   const [mode, setModeState] = useState<AppearanceMode>(initialMode);
-  const active = useActiveSection(NAV_IDS);
+  const active = useActiveSection(NAV_IDS as unknown as string[]);
 
   const setLang = (l: Language) => {
     setLangState(l);
@@ -534,56 +402,38 @@ const App: React.FC = () => {
   }, [lang]);
 
   const t = content[lang];
-  const featured = t.projects[0];
-  const regularProjects = t.projects.slice(1, 4);
-  const aiProjects = t.projects.slice(4);
-  
-  const navLabels: Record<string, string> = {
-    ai: t.sections.aiOpenSource,
-    experience: t.sections.experience,
-    projects: t.sections.projects,
-    skills: t.sections.expertise,
-    education: t.sections.education,
-    languages: t.sections.languages,
-    contact: t.ui.contact,
-  };
+  const [featured, ...otherProjects] = t.projects;
+
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const generatePdf = async () => {
-    // We'll capture the entire html element instead of body to avoid any bottom clipping
+    // Capture the whole html element instead of body to avoid any bottom clipping
     const element = document.documentElement;
     setIsGeneratingPdf(true);
     try {
       document.body.classList.add('exporting-pdf');
       document.documentElement.classList.add('exporting-pdf');
-      
+
       // Trigger all scroll animations by scrolling down then up
       window.scrollTo(0, document.body.scrollHeight);
       await new Promise(r => setTimeout(r, 100));
       window.scrollTo(0, 0);
-      
+
       // Give enough time for all layout shifts, CSS overrides, and fonts to settle
       await new Promise(r => setTimeout(r, 800));
-      
+
       const imgWidth = document.documentElement.scrollWidth;
       const imgHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
       const imgData = await toJpeg(element, {
         quality: 0.8,
-        pixelRatio: 1.5, // optimal balance of sharpness and file size
-        backgroundColor: mode === 'dark' ? '#0e1012' : '#f5f2ec',
+        pixelRatio: 1.5,
+        backgroundColor: mode === 'dark' ? '#08090a' : '#fafaf9',
         width: imgWidth,
         height: imgHeight,
-        style: {
-          transform: 'translate(0, 0)',
-        },
-        filter: (node) => {
-          if (node instanceof HTMLElement && node.hasAttribute('data-html2canvas-ignore')) {
-            return false;
-          }
-          return true;
-        }
+        style: { transform: 'translate(0, 0)' },
+        filter: node => !(node instanceof HTMLElement && node.hasAttribute('data-html2canvas-ignore')),
       });
-      
+
       const pdf = new jsPDF({
         orientation: imgWidth > imgHeight ? 'l' : 'p',
         unit: 'px',
@@ -600,292 +450,263 @@ const App: React.FC = () => {
     }
   };
 
-  const controls = <Controls lang={lang} setLang={setLang} mode={mode} setMode={setMode} label={t.ui.toggleTheme} downloadLabel={t.ui.downloadPdf} onDownload={generatePdf} isGeneratingPdf={isGeneratingPdf} />;
+  const wrap = 'mx-auto w-full max-w-[1120px] px-5 md:px-8';
 
   return (
-    <div className="grain relative min-h-screen">
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md lg:hidden print:hidden print-hidden">
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between px-5">
-          <a href="#top" className="font-serif text-lg font-[500] tracking-tight">
-            Dinesh Gangatharan
+    <div className="relative min-h-screen overflow-x-clip">
+      {/* Top bar */}
+      <header
+        className="sticky top-0 z-40 border-b border-line/70 bg-paper/80 backdrop-blur-xl print:hidden"
+        data-html2canvas-ignore="true"
+      >
+        <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
+          <a href="#top" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em]">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[11px] text-paper">DG</span>
+            <span className="hidden sm:inline">Dinesh Gangatharan</span>
           </a>
-          {controls}
-        </div>
-      </div>
-
-      {/* Desktop: language and theme switches pinned top right */}
-      <div className="fixed right-6 top-6 z-50 hidden rounded-full border border-line bg-paper/85 p-1 shadow-card backdrop-blur-md lg:block print:hidden print-hidden">
-        {controls}
-      </div>
-
-      <div id="top" className="relative z-10 mx-auto max-w-[1240px] px-5 md:px-10 lg:grid lg:grid-cols-[280px_1fr] lg:gap-16 xl:gap-24">
-        {/* Sidebar / mobile intro */}
-        <aside className="pt-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:py-10">
-          <div className="flex gap-5 lg:block">
-            <div className="relative w-28 shrink-0 sm:w-36 lg:w-full" id="profile-photo-container">
-              <img
-                id="profile-photo"
-                src={portrait}
-                alt="Dinesh Gangatharan"
-                className="aspect-[4/5] w-full rounded-[20px] object-cover object-[50%_25%] shadow-card lg:aspect-[1/1]"
-              />
-              <span className="absolute bottom-3 left-3 hidden items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-md lg:inline-flex">
-                <MapPin size={11} /> Stuttgart
-              </span>
-            </div>
-            <div className="min-w-0 lg:mt-7">
-              <h1 className="font-serif text-[1.7rem] sm:text-[2.4rem] lg:text-[2.6rem] leading-[0.98] tracking-[-0.025em] font-[450]">
-                Dinesh
-                <br />
-                Gangatharan
-              </h1>
-              <p className="mt-3 text-[14.5px] leading-snug text-ink-2">{t.hero.title}</p>
-              <div className="mt-4 print-hidden">
-                <Availability text={t.hero.availability} labels={t.ui} />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 print-hidden">
-            <SocialLinks />
-          </div>
-
-          <nav className="mt-9 hidden lg:block print:hidden" aria-label="Sections">
-            <ul className="space-y-0.5">
-              {NAV_IDS.map((id, i) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className={`group flex items-center gap-3 py-[5px] text-[13.5px] transition-colors ${
-                      active === id ? 'text-ink' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    <span className="font-mono text-[10.5px] text-muted">{String(i + 1).padStart(2, '0')}</span>
-                    <span
-                      className={`h-px transition-all duration-300 ${
-                        active === id ? 'w-8 bg-accent' : 'w-4 bg-line group-hover:w-6 group-hover:bg-muted'
-                      }`}
-                    />
-                    {navLabels[id]}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
+            {NAV_IDS.map(id => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={`rounded-full px-3 py-1.5 text-[13.5px] transition-colors ${
+                  active === id ? 'bg-chip text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {t.sections[id]}
+              </a>
+            ))}
           </nav>
-        </aside>
+          <Controls
+            lang={lang}
+            setLang={setLang}
+            mode={mode}
+            setMode={setMode}
+            label={t.ui.toggleTheme}
+            downloadLabel={t.ui.downloadPdf}
+            onDownload={generatePdf}
+            isGeneratingPdf={isGeneratingPdf}
+          />
+        </div>
+      </header>
 
-        <main className="pb-16 pt-12 lg:pt-10">
-          {/* Profile statement */}
-          <section id="profile" className="mb-24 md:mb-32">
-            <motion.div {...reveal}>
-              <MonoLabel className="text-accent">{t.ui.profile}</MonoLabel>
-              <p className="mt-5 font-serif text-[1.55rem] md:text-[2.15rem] leading-[1.28] tracking-[-0.015em] text-ink-2 font-[370]">
-                {emphasize(t.hero.description, emphasis[lang])}
-              </p>
-            </motion.div>
-            <motion.dl
-              {...reveal}
-              className="mt-12 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-4"
-            >
-              {t.stats.map((s, i) => (
-                <div
-                  key={s.label}
-                  className={`flex flex-col-reverse justify-end gap-2 p-5 md:p-6 ${i % 2 === 1 ? 'border-l' : ''} ${
-                    i >= 2 ? 'border-t md:border-t-0' : ''
-                  } ${i === 2 ? 'md:border-l' : ''} border-line`}
-                >
-                  <dt className="text-[12.5px] leading-snug text-muted">{s.label}</dt>
-                  <dd className="font-serif text-[1.6rem] md:text-[1.85rem] leading-none tracking-[-0.02em] font-[460]">
-                    {s.value}
-                  </dd>
-                </div>
-              ))}
-            </motion.dl>
-          </section>
-
-          {/* AI & Open Source */}
-          <section id="ai" className="mb-24 md:mb-32">
-            <SectionHeader index="01" title={t.sections.aiOpenSource} />
-            <div className="grid items-start gap-5 md:grid-cols-2">
-              {aiProjects.map(p => (
-                <div key={p.id}>
-                  <ProjectCard project={p} labels={t.ui} />
-                </div>
-              ))}
+      {/* Hero */}
+      <section id="top" className="relative overflow-hidden border-b border-line">
+        <div aria-hidden className="hero-backdrop" />
+        <div aria-hidden className="hero-glow" />
+        <div className={`${wrap} relative grid items-center gap-10 pb-14 pt-12 md:grid-cols-[1fr_300px] md:gap-14 md:pb-20 md:pt-20 lg:grid-cols-[1fr_340px]`}>
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <div className="print-hidden">
+              <Availability text={t.hero.availability} labels={t.ui} />
             </div>
-          </section>
-
-          {/* Experience */}
-          <section id="experience" className="mb-24 md:mb-32">
-            <SectionHeader index="02" title={t.sections.experience} />
-            <ol>
-              {t.experience.map((exp, i) => (
-                <ExperienceItem
-                  key={exp.id}
-                  exp={exp}
-                  labels={t.ui}
-                  current={i === 0}
-                  last={i === t.experience.length - 1}
-                />
-              ))}
-            </ol>
-          </section>
-
-          {/* Projects */}
-          <section id="projects" className="mb-24 md:mb-32">
-            <SectionHeader index="03" title={t.sections.projects} />
-            <FeaturedProject project={featured} labels={t.ui} />
-            <div className="mt-5 grid items-start gap-5 md:grid-cols-2">
-              {regularProjects.map((p, i) => (
-                <div key={p.id} className={regularProjects.length % 2 === 1 && i === regularProjects.length - 1 ? 'md:col-span-2' : ''}>
-                  <ProjectCard project={p} labels={t.ui} />
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Expertise */}
-          <section id="skills" className="mb-24 md:mb-32">
-            <SectionHeader index="04" title={t.sections.expertise} />
-            <motion.div {...reveal} className="grid overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-2">
-              {t.skills.map((cat, i) => (
-                <div
-                  key={cat.title}
-                  className={`p-6 md:p-8 border-line ${i > 0 ? 'border-t' : ''} ${i === 1 ? 'sm:border-t-0' : ''} ${
-                    i % 2 === 1 ? 'sm:border-l' : ''
-                  }`}
-                >
-                  <div className="mb-5 flex items-baseline gap-3">
-                    <MonoLabel className="text-muted">{String(i + 1).padStart(2, '0')}</MonoLabel>
-                    <h3 className="font-serif text-xl font-[480] tracking-[-0.01em]">{cat.title}</h3>
-                  </div>
-                  <ul className="flex flex-wrap gap-2">
-                    {cat.skills.map(skill => (
-                      <li
-                        key={skill}
-                        className="rounded-full border border-line px-3 py-1 text-[13px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
-                      >
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </motion.div>
-          </section>
-
-          {/* Education & certification */}
-          <section id="education" className="mb-24 md:mb-32">
-            <SectionHeader index="05" title={t.sections.education} />
-            <div className="grid gap-5 md:grid-cols-[1.35fr_1fr]">
-              <motion.ul {...reveal} className="divide-y divide-line rounded-2xl border border-line bg-surface">
-                {t.education.map((edu, i) => (
-                  <li key={edu.degree} className="flex items-center gap-5 p-6 md:p-7">
-                    {educationLogos[i] && <LogoTile src={educationLogos[i]} alt={edu.school} className="w-12" />}
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-serif text-lg md:text-xl font-[470] leading-snug">{edu.degree}</h3>
-                      <p className="text-sm text-muted">{edu.school}</p>
-                    </div>
-                    <MonoLabel className="hidden shrink-0 text-muted sm:block">{edu.period}</MonoLabel>
-                  </li>
-                ))}
-              </motion.ul>
-              <motion.a
-                {...reveal}
-                href={links.certificate}
+            <h1 className="text-balance mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[4.1rem]">
+              {t.hero.headline}
+            </h1>
+            <p className="mt-6 max-w-[54ch] text-[16.5px] leading-relaxed text-ink-2 md:text-[17.5px]">
+              <span className="font-semibold text-ink">Dinesh Gangatharan</span> · {t.hero.title}. {t.hero.intro}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-2.5 print-hidden">
+              <a
+                href={`mailto:${links.email}?subject=${encodeURIComponent(t.ui.emailSubject)}`}
+                onClick={() => trackEvent('hero-email')}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-medium text-paper transition-opacity hover:opacity-85"
+              >
+                <Mail size={16} /> {t.ui.contactEmail}
+              </a>
+              <a
+                href={links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-6 md:p-7 transition-colors hover:border-accent/50"
+                onClick={() => trackEvent('social-linkedin')}
+                aria-label="LinkedIn"
+                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-accent hover:text-accent"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <MonoLabel className="inline-flex items-center gap-1.5 text-accent">
-                      <Award size={13} /> {t.ui.certification}
-                    </MonoLabel>
-                    <h3 className="mt-3 font-serif text-xl font-[470] leading-snug">iSAQB CPSA-F</h3>
-                    <p className="mt-1 text-sm leading-snug text-muted">{t.ui.certificationName}</p>
-                  </div>
-                  <img src={isaqb} alt="iSAQB CPSA-F badge" className="h-20 w-20 shrink-0" loading="lazy" />
-                </div>
-                <span className="inline-flex items-center gap-1 text-[13px] font-medium text-accent print-hidden">
-                  {t.ui.viewCertificate}
-                  <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </motion.a>
+                <LinkedInIcon size={17} />
+              </a>
+              <a
+                href={links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('social-github')}
+                aria-label="GitHub"
+                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-accent hover:text-accent"
+              >
+                <GitHubIcon size={17} />
+              </a>
             </div>
-          </section>
+          </motion.div>
 
-          {/* Languages */}
-          <section id="languages" className="mb-24 md:mb-32 print-hidden">
-            <SectionHeader index="06" title={t.sections.languages} />
-            <motion.div {...reveal} className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface">
-              {[
-                { name: t.ui.languageNames.english, level: 'C2 Proficient' },
-                { name: t.ui.languageNames.german, level: 'B2 Advanced' },
-              ].map((l, i) => (
-                <div key={l.name} className={`p-6 md:p-8 ${i === 1 ? 'border-l border-line' : ''}`}>
-                  <MonoLabel className="text-muted">{l.level}</MonoLabel>
-                  <p className="mt-2 font-serif text-2xl md:text-[2rem] font-[450] tracking-[-0.015em]">{l.name}</p>
-                </div>
-              ))}
-            </motion.div>
-          </section>
+          <motion.figure
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="relative mx-auto w-full max-w-[300px] md:max-w-none"
+          >
+            <img
+              id="profile-photo"
+              src={portrait}
+              alt="Dinesh Gangatharan"
+              className="aspect-[4/5] w-full rounded-3xl border border-line object-cover object-[50%_25%] shadow-card"
+            />
+            <figcaption className="absolute bottom-3 left-3 right-3 flex items-center gap-2 rounded-2xl border border-white/15 bg-black/45 px-3.5 py-2.5 text-[12.5px] text-white backdrop-blur-md">
+              <MapPin size={13} /> {t.ui.location}
+            </figcaption>
+          </motion.figure>
+        </div>
 
-          {/* Contact */}
-          <section id="contact" className="print-hidden">
-            <motion.div {...reveal} className="relative overflow-hidden rounded-[28px] bg-ink p-8 text-paper md:p-12">
+        {/* Key numbers */}
+        <div className={`${wrap} relative pb-12 md:pb-16`}>
+          <dl className={`${card} grid grid-cols-2 overflow-hidden md:grid-cols-4`}>
+            {t.stats.map((s, i) => (
               <div
-                aria-hidden
-                className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-accent opacity-25 blur-3xl"
-              />
-              <div className="relative">
-                <MonoLabel className="opacity-60">07 — {t.ui.contact}</MonoLabel>
-                <p className="mt-5 max-w-[22ch] font-serif text-[1.9rem] md:text-[2.8rem] leading-[1.05] tracking-[-0.02em] font-[400]">
-                  {t.hero.availability}.
-                </p>
-                <a
-                  href={`mailto:${links.email}`}
-                  onClick={() => trackEvent('contact-panel-email')}
-                  className="mt-8 inline-flex items-center gap-2 break-all border-b border-current/30 pb-1 text-lg md:text-xl hover:border-current transition-colors print-hidden"
-                >
-                  {links.email}
-                  <ArrowUpRight size={18} className="shrink-0" />
-                </a>
-                <div className="mt-8 flex flex-wrap gap-3 text-sm print-hidden">
-                  <a
-                    href={links.linkedin}
-                    onClick={() => trackEvent('contact-panel-linkedin')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-current/20 px-4 py-2 hover:border-current/60 transition-colors"
-                  >
-                    <LinkedInIcon size={14} /> LinkedIn
-                  </a>
-                  <a
-                    href={links.github}
-                    onClick={() => trackEvent('contact-panel-github')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-current/20 px-4 py-2 hover:border-current/60 transition-colors"
-                  >
-                    <GitHubIcon size={14} /> GitHub
-                  </a>
-                </div>
+                key={s.label}
+                className={`flex flex-col-reverse gap-1.5 border-line p-5 md:p-6 ${i % 2 === 1 ? 'border-l' : ''} ${
+                  i >= 2 ? 'border-t md:border-t-0' : ''
+                } ${i === 2 ? 'md:border-l' : ''}`}
+              >
+                <dt className="text-[13px] leading-snug text-muted">{s.label}</dt>
+                <dd className="text-[1.75rem] font-semibold leading-none tracking-[-0.04em] md:text-[2rem]">{s.value}</dd>
               </div>
-            </motion.div>
-          </section>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-          <footer className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-[12.5px] text-muted sm:flex-row sm:justify-between">
-            <span>
-              © {new Date().getFullYear()} Dinesh Gangatharan · {t.ui.footer}
-            </span>
-            <a href="#top" className="hover:text-ink transition-colors print-hidden">
-              ↑ Top
-            </a>
-          </footer>
-        </main>
-      </div>
+      <main className={wrap}>
+        <Section id="work" index="01" title={t.sections.work}>
+          <div className="grid items-stretch gap-4 md:grid-cols-2">
+            <FeaturedProject project={featured} />
+            {otherProjects.map(p => (
+              <ProjectCard key={p.id} project={p} />
+            ))}
+          </div>
+        </Section>
+
+        <Section id="experience" index="02" title={t.sections.experience} className="border-t border-line">
+          <ol className="divide-y divide-line border-y border-line">
+            {t.experience.map((exp, i) => (
+              <ExperienceRow key={exp.id} exp={exp} current={i === 0} />
+            ))}
+          </ol>
+        </Section>
+
+        <Section id="skills" index="03" title={t.sections.skills} className="border-t border-line">
+          <motion.div {...reveal} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+            {t.skills.map(cat => (
+              <div key={cat.title} className={`${card} p-5`}>
+                <Eyebrow className="text-muted">{cat.title}</Eyebrow>
+                <ul className="mt-4 space-y-2">
+                  {cat.skills.map(skill => (
+                    <li key={skill} className="text-[14.5px] text-ink">
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </motion.div>
+        </Section>
+
+        <Section id="background" index="04" title={t.sections.background} className="border-t border-line">
+          <div className="grid gap-4 md:grid-cols-3">
+            <motion.div {...reveal} className={`${card} p-6`}>
+              <Eyebrow className="text-muted">{t.ui.education}</Eyebrow>
+              <ul className="mt-5 space-y-5">
+                {t.education.map((edu, i) => (
+                  <li key={edu.degree} className="flex items-start gap-3.5">
+                    {educationLogos[i] && <LogoTile src={educationLogos[i]} alt={edu.school} />}
+                    <div className="min-w-0">
+                      <h3 className="text-[14.5px] font-semibold leading-snug tracking-[-0.01em]">{edu.degree}</h3>
+                      <p className="text-[13px] text-muted">
+                        {edu.school} · {edu.period}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.a
+              {...reveal}
+              href={links.certificate}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${card} group flex flex-col justify-between gap-6 p-6 transition-colors hover:border-accent/50`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <Eyebrow className="inline-flex items-center gap-1.5 text-muted">
+                    <Award size={12} /> {t.ui.certification}
+                  </Eyebrow>
+                  <h3 className="mt-4 text-[1.25rem] font-semibold tracking-[-0.02em]">iSAQB CPSA-F</h3>
+                  <p className="mt-1 text-[13px] leading-snug text-muted">{t.ui.certificationName}</p>
+                </div>
+                <img src={isaqb} alt="iSAQB CPSA-F badge" className="h-16 w-16 shrink-0" loading="lazy" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-accent print-hidden">
+                {t.ui.viewCertificate}
+                <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </motion.a>
+
+            <motion.div {...reveal} className={`${card} p-6`}>
+              <Eyebrow className="text-muted">{t.ui.languages}</Eyebrow>
+              <ul className="mt-5 space-y-4">
+                {t.languages.map(l => (
+                  <li key={l.name} className="flex items-baseline justify-between border-b border-line pb-3 last:border-0">
+                    <span className="text-[1.2rem] font-semibold tracking-[-0.02em]">{l.name}</span>
+                    <span className="font-mono text-[12px] text-muted">{l.level}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </Section>
+
+        <section id="contact" className="scroll-mt-24 pb-12 print-hidden">
+          <motion.div {...reveal} className="relative overflow-hidden rounded-3xl bg-ink p-8 text-paper md:p-14">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-accent opacity-30 blur-3xl"
+            />
+            <div className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+              <div>
+                <Eyebrow className="opacity-60">05 · {t.sections.contact}</Eyebrow>
+                <p className="text-balance mt-4 max-w-[20ch] text-[2rem] font-semibold leading-[1.05] tracking-[-0.04em] md:text-[3rem]">
+                  {t.ui.contactTitle}
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <a
+                  href={`mailto:${links.email}?subject=${encodeURIComponent(t.ui.emailSubject)}`}
+                  onClick={() => trackEvent('contact-panel-email')}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-paper px-6 text-[14.5px] font-medium text-ink transition-opacity hover:opacity-90"
+                >
+                  <Mail size={16} /> {t.ui.contactEmail}
+                </a>
+                <a
+                  href={links.linkedin}
+                  onClick={() => trackEvent('contact-panel-linkedin')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-current/25 px-6 text-[14.5px] transition-colors hover:border-current/60"
+                >
+                  <LinkedInIcon size={15} /> {t.ui.contactLinkedIn}
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        <footer className="flex flex-col gap-2 border-t border-line py-8 text-[12.5px] text-muted sm:flex-row sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} Dinesh Gangatharan · {t.ui.footer}
+          </span>
+          <a href="#top" className="transition-colors hover:text-ink print-hidden">
+            ↑ Top
+          </a>
+        </footer>
+      </main>
     </div>
   );
 };
