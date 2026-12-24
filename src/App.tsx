@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Download,
   Sparkles,
+  LayoutDashboard,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { content, type Experience, type Language, type Project, type Translations } from './content';
@@ -69,6 +70,8 @@ const projectIcon = (type: Project['iconType'], size = 18) => {
       return <KeyRound {...props} />;
     case 'ai':
       return <Bot {...props} />;
+    case 'board':
+      return <LayoutDashboard {...props} />;
     default:
       return <ShieldCheck {...props} />;
   }
@@ -118,7 +121,7 @@ const card = 'rounded-2xl border border-line bg-surface';
 /* ---------- Work ---------- */
 
 const FeaturedProject: React.FC<{ project: Project }> = ({ project }) => (
-  <motion.article {...reveal} className={`${card} relative overflow-hidden p-6 md:col-span-3 md:p-9`}>
+  <motion.article {...reveal} className={`${card} relative overflow-hidden p-6 md:col-span-2 md:p-9`}>
     <div aria-hidden className="hero-glow opacity-70" />
     <div className="relative grid gap-8 md:grid-cols-[1.25fr_1fr] md:gap-10">
       <div className="flex flex-col">
@@ -173,9 +176,31 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => (
       <Eyebrow className="text-muted">{project.badge}</Eyebrow>
     </div>
     <h3 className="text-[1.15rem] font-semibold leading-snug tracking-[-0.02em]">{project.title}</h3>
-    <p className="mt-2 mb-6 text-[14px] leading-relaxed text-ink-2">{project.description}</p>
-    <div className="mt-auto">
+    <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{project.description}</p>
+    {project.highlights.length > 0 && (
+      <ul className="mt-4 space-y-1.5">
+        {project.highlights.map(h => (
+          <li key={h} className="flex items-start gap-2.5 text-[13.5px] leading-snug text-ink-2">
+            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" />
+            {h}
+          </li>
+        ))}
+      </ul>
+    )}
+    <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-6">
       <Tags tags={project.tags} />
+      {project.link && (
+        <a
+          href={project.link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent(`project-${project.id}`)}
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-ink transition-colors print-hidden"
+        >
+          {project.link.label}
+          <ArrowUpRight size={14} />
+        </a>
+      )}
     </div>
   </motion.article>
 );
@@ -549,7 +574,7 @@ const App: React.FC = () => {
 
       <main className={wrap}>
         <Section id="work" index="01" title={t.sections.work}>
-          <div className="grid items-stretch gap-4 md:grid-cols-3">
+          <div className="grid items-stretch gap-4 md:grid-cols-2">
             <FeaturedProject project={featured} />
             {otherProjects.map(p => (
               <ProjectCard key={p.id} project={p} />

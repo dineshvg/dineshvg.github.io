@@ -16,7 +16,8 @@ export interface Project {
   description: string;
   highlights: string[];
   tags: string[];
-  iconType: 'kmp' | 'auth' | 'ehealth' | 'ai';
+  iconType: 'kmp' | 'auth' | 'ehealth' | 'ai' | 'board';
+  link?: { label: string; url: string };
   callout?: { label: string; title: string; text: string; metric: string; metricLabel: string };
 }
 
@@ -116,14 +117,33 @@ export const content: Record<Language, Translations> = {
         tags: ['Ktor', 'OIDC · PKCE', 'Docker'],
       },
       {
-        id: 'android-mcp-testing',
-        title: 'AI agents that test Android apps',
+        id: 'glasgang',
+        title: 'Glasgang',
         badge: 'Side project',
         description:
-          'An MCP server that lets Claude or Gemini test any Android app on a real device from plain-language prompts.',
+          'AI agents test mobile apps from plain-English tests on Android, emulators and the iOS Simulator. The device checks the result, not the model.',
         iconType: 'ai',
-        highlights: [],
-        tags: ['MCP', 'KMP', 'Cloudflare Workers'],
+        highlights: [
+          'Record once, replay with no model and no tokens',
+          'Any AI agent can drive the phone over MCP',
+          'Accessibility audits with real TalkBack',
+        ],
+        tags: ['Kotlin', 'MCP', 'Android · iOS', 'React Native'],
+      },
+      {
+        id: 'agent-board',
+        title: 'Agent Board',
+        badge: 'Open source',
+        description:
+          'A local hub where coding agents share tasks, locks and messages over CLI and MCP, with a web console.',
+        iconType: 'board',
+        highlights: [
+          'Agents hand work over when they hit their usage limit',
+          'Hooks for Claude Code, Antigravity and OpenCode',
+          'Python standard library and SQLite, one Docker command',
+        ],
+        tags: ['Python', 'SQLite', 'MCP', 'Docker'],
+        link: { label: 'Website', url: 'https://dineshvg-agent-board.pages.dev/' },
       },
     ],
     experience: [
@@ -262,14 +282,33 @@ export const content: Record<Language, Translations> = {
         tags: ['Ktor', 'OIDC · PKCE', 'Docker'],
       },
       {
-        id: 'android-mcp-testing',
-        title: 'KI-Agenten testen Android-Apps',
+        id: 'glasgang',
+        title: 'Glasgang',
         badge: 'Eigenes Projekt',
         description:
-          'Ein MCP-Server, mit dem Claude oder Gemini beliebige Android-Apps auf echten Geräten per Alltagssprache testen.',
+          'KI-Agenten testen mobile Apps anhand von Tests in Alltagssprache, auf Android, Emulatoren und dem iOS-Simulator. Das Ergebnis prüft das Gerät, nicht das Modell.',
         iconType: 'ai',
-        highlights: [],
-        tags: ['MCP', 'KMP', 'Cloudflare Workers'],
+        highlights: [
+          'Einmal aufzeichnen, ohne Modell und Tokens wiederholen',
+          'Jeder KI-Agent steuert das Smartphone per MCP',
+          'Barrierefreiheitsprüfungen mit echtem TalkBack',
+        ],
+        tags: ['Kotlin', 'MCP', 'Android · iOS', 'React Native'],
+      },
+      {
+        id: 'agent-board',
+        title: 'Agent Board',
+        badge: 'Open Source',
+        description:
+          'Eine lokale Zentrale, über die Coding-Agenten Aufgaben, Sperren und Nachrichten per CLI und MCP teilen, mit Web-Konsole.',
+        iconType: 'board',
+        highlights: [
+          'Übergabe der Arbeit, sobald ein Agent sein Nutzungslimit erreicht',
+          'Hooks für Claude Code, Antigravity und OpenCode',
+          'Nur Python-Standardbibliothek und SQLite, Start mit einem Docker-Befehl',
+        ],
+        tags: ['Python', 'SQLite', 'MCP', 'Docker'],
+        link: { label: 'Website', url: 'https://dineshvg-agent-board.pages.dev/' },
       },
     ],
     experience: [
