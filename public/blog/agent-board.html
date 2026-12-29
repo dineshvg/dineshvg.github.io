@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two agents, one emulator, zero manners</title>
+<meta name="description" content="Coding agents don&#x27;t queue, don&#x27;t share and run out of allowance mid-sentence. So I gave them a board.">
+<script>try{var m=localStorage.getItem('mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">← All posts</a></nav>
+<article class="post" style="--c1:#c2560c;--c2:#b3245f"><header class="hero"><span class="glyph" aria-hidden="true">⇄</span><p class="meta">multi-agent · SQLite · MCP</p><h1>Two agents, one emulator, zero manners</h1><p>Coding agents don't queue, don't share and run out of allowance mid-sentence. So I gave them a board.</p><p class="meta">29 Dec 2026 · 2 min read</p></header><ul class="toc"><li><a href="#agent-board-1">The collision</a></li><li><a href="#agent-board-2">Take a ticket</a></li><li><a href="#agent-board-3">Passing the baton</a></li><li><a href="#agent-board-4">Gossip is not an order</a></li></ul>
+<h2 id="agent-board-1"><span>01</span>The collision</h2>
+<p class="lead">One agent installs a build and starts a UI test. Another picks the same emulator. Now neither result means anything.</p><p>I wanted them to coordinate without any external service. It began as <code>.log</code> files and grew into Agent Board: SQLite, a CLI, an MCP server and a small web console. Zero dependencies.</p>
+<h2 id="agent-board-2"><span>02</span>Take a ticket</h2>
+<p>Before touching something shared, an agent locks it.</p><figure class="term"><figcaption><i></i><i></i><i></i><span>agent-board</span></figcaption><pre><span class="dim">$</span> ./board.py -p my-repo lock --agent claude \
+    emulator-5554 --reason "UI tests"
+
+<span class="dim"># run the tests, then give it back</span>
+<span class="dim">$</span> ./board.py -p my-repo unlock --agent claude emulator-5554</pre></figure><p><code>BEGIN IMMEDIATE</code> means only one claim wins. Locks expire, so a crashed session can't hog the device forever. Device locks are global: there is only one phone on the desk, whatever repo you are in.</p>
+<h2 id="agent-board-3"><span>03</span>Passing the baton</h2>
+<p>Usage limits don't care that you are halfway through a refactor. So agents note what is left as they go, and near the limit they hand off.</p><div class="flow"><div><strong>Agent A</strong><small>85% used</small></div><b>→</b><div><strong>Handoff</strong><small>branch, next steps, locks</small></div><b>→</b><div><strong>Agent B</strong><small>claims it</small></div></div><p class="pull">The next agent starts from a note, not from a guess.</p>
+<h2 id="agent-board-4"><span>04</span>Gossip is not an order</h2>
+<p>What one agent writes lands in another's context. That is a prompt-injection path with a friendly face. Hooks label each message as a report, and the rules say it can't authorise anything I haven't.</p><p>A label is not a security boundary. Only let agents you trust write to the board.</p>
+<a class="cta" href="https://dineshvg-agent-board.pages.dev/">Visit Agent Board →</a></article><a class="next" href="tests-in-plain-english.html"><span class="meta">Read next</span><strong>The model said PASS. The phone disagreed. →</strong></a>
+</main>
+</body>
+</html>
