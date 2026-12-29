@@ -672,6 +672,9 @@ const App: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <a href="blog/index.html" className="mt-4 inline-block text-[13.5px] text-muted hover:text-ink transition-colors">
+              Blog →
+            </a>
           </nav>
         </aside>
 
@@ -880,6 +883,9 @@ const App: React.FC = () => {
             <span>
               © {new Date().getFullYear()} Dinesh Gangatharan · {t.ui.footer}
             </span>
+            <a href="blog/index.html" className="lg:hidden hover:text-ink transition-colors print-hidden">
+              Blog
+            </a>
             <a href="#top" className="hover:text-ink transition-colors print-hidden">
               ↑ Top
             </a>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I gave my coding agents a window shade. And walls.</title>
+<meta name="description" content="It started as notes that drop from the top of the screen. It ended up watching what my agents send.">
+<script>try{var m=localStorage.getItem('mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">← All posts</a></nav>
+<article class="post" style="--c1:#5b4bdb;--c2:#0b8f8a"><header class="hero"><span class="glyph" aria-hidden="true">>_</span><p class="meta">macOS · agent security</p><h1>I gave my coding agents a window shade. And walls.</h1><p>It started as notes that drop from the top of the screen. It ended up watching what my agents send.</p><p class="meta">29 Dec 2026 · 2 min read</p></header><ul class="toc"><li><a href="#shade-1">Pull it down</a></li><li><a href="#shade-2">Then the agents moved in</a></li><li><a href="#shade-3">The sneaky part</a></li><li><a href="#shade-4">Reading its mail</a></li><li><a href="#shade-5">Where the walls stop</a></li></ul>
+<h2 id="shade-1"><span>01</span>Pull it down</h2>
+<p class="lead">You are in a meeting. You need that note, or that terminal, <em>now</em>.</p><p>Press <kbd>⌃Space</kbd> and Shade, my macOS app, drops a translucent panel over whatever you are doing. Press it again and it is gone. Native SwiftUI and AppKit, no account, no telemetry.</p>
+<h2 id="shade-2"><span>02</span>Then the agents moved in</h2>
+<p>Terminal cards run my shell, so they run coding agents too. And an agent in a normal terminal can do anything I can do. That is a lot of trust for something that improvises.</p><p>So a card can be sandboxed with macOS's <code>sandbox-exec</code>:</p><figure class="term"><figcaption><i></i><i></i><i></i><span>sandboxed card · Project Only</span></figcaption><pre><span class="ok">✓ write</span>   the project folder you picked
+<span class="no">✗ write</span>   almost everything else
+<span class="no">✗ read</span>    ~/.ssh   ~/.aws  tokens</pre></figure>
+<h2 id="shade-3"><span>03</span>The sneaky part</h2>
+<p>Blocking writes outside the project sounds like enough. It is not. Some files do nothing today and run tomorrow, <em>outside</em> the sandbox: a git hook, a binary on your <code>PATH</code>, the agent's own settings.</p><p class="pull">The escape route is not a door. It is a file that runs later.</p><p>Those are read-only too.</p>
+<h2 id="shade-4"><span>04</span>Reading its mail</h2>
+<p>Limiting writes says nothing about what leaves the machine. Agent Traffic is a local relay that shows the calls: system prompt, last message, tools offered, reply.</p><div class="flow"><div><strong>Agent</strong><small>in a card</small></div><b>→</b><div><strong>Relay</strong><small>127.0.0.1</small></div><b>→</b><div><strong>Model API</strong><small>the outside</small></div></div><p>Recordings live in memory and vanish when you quit.</p>
+<h2 id="shade-5"><span>05</span>Where the walls stop</h2>
+<p>In the default mode an agent can still <strong>read</strong> the rest of my home folder. The sandbox limits where it writes, not what it writes. Apple marks <code>sandbox-exec</code> as deprecated. It is a safety net, not a vault.</p><p>And in the spirit of the whole thing: I decided the features, architecture and security design, and an AI assistant wrote most of the code.</p>
+<a class="cta" href="https://github.com/dineshvg/Shade">Get Shade on GitHub →</a></article><a class="next" href="agent-board.html"><span class="meta">Read next</span><strong>Two agents, one emulator, zero manners →</strong></a>
+</main>
+</body>
+</html>

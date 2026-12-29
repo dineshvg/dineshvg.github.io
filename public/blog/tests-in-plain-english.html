@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The model said PASS. The phone disagreed.</title>
+<meta name="description" content="UI tests written in plain English, driven by a model, and judged by someone who can&#x27;t be sweet-talked.">
+<script>try{var m=localStorage.getItem('mode');if(m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">← All posts</a></nav>
+<article class="post" style="--c1:#0e6a5a;--c2:#2563a8"><header class="hero"><span class="glyph" aria-hidden="true">✓</span><p class="meta">mobile testing · LLMs · evals</p><h1>The model said PASS. The phone disagreed.</h1><p>UI tests written in plain English, driven by a model, and judged by someone who can't be sweet-talked.</p><p class="meta">29 Dec 2026 · 2 min read</p></header><ul class="toc"><li><a href="#tests-in-plain-english-1">A test you can read</a></li><li><a href="#tests-in-plain-english-2">Never let the player keep score</a></li><li><a href="#tests-in-plain-english-3">Think once, replay for free</a></li><li><a href="#tests-in-plain-english-4">So I sabotaged my own app</a></li></ul>
+<h2 id="tests-in-plain-english-1"><span>01</span>A test you can read</h2>
+<p class="lead">No selectors. No page objects. Just say what should happen.</p><p>I have been building a tool where a mobile UI test is a Markdown file. A model reads it and works the app on an emulator, phone or simulator.</p><figure class="term"><figcaption><i></i><i></i><i></i><span>tasks.md</span></figcaption><pre><span class="hl">## Task</span>
+1. Launch the app.
+2. Add a task "Buy milk", Low priority, save.
+
+<span class="hl">## Checkpoints</span>
+- after step 2: Buy milk</pre></figure>
+<h2 id="tests-in-plain-english-2"><span>02</span>Never let the player keep score</h2>
+<p>A model can report PASS because it <em>believes</em> it did the steps. So it doesn't get the last word. The device checks every checkpoint itself.</p><div class="flow"><div><strong>Model</strong><small>taps and types</small></div><b>→</b><div><strong>Device</strong><small>checks the screen</small></div><b>→</b><div><strong>Verdict</strong><small>both must agree</small></div></div>
+<h2 id="tests-in-plain-english-3"><span>03</span>Think once, replay for free</h2>
+<p>A passing run is recorded. Replay needs no model and no tokens. When a button gets renamed, healing gives only that broken step back to the model.</p>
+<h2 id="tests-in-plain-english-4"><span>04</span>So I sabotaged my own app</h2>
+<p>Who tests the tester? I built a sample app with deliberate bugs and ran one test against each version.</p><div class="score"><div><strong>9/11</strong><small>first replay run</small></div><b>→</b><div><strong>11/11</strong><small>after two better checks</small></div></div><p>Two silent bugs had sailed through. The tool was fine; my test never looked. One sample app and one run per case, so treat it as a demonstration, not a promise.</p><p class="pull">A clever driver can't rescue a lazy assertion.</p>
+</article><a class="next" href="shade.html"><span class="meta">Read next</span><strong>I gave my coding agents a window shade. And walls. →</strong></a>
+</main>
+</body>
+</html>
