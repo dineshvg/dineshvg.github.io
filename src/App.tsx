@@ -476,6 +476,9 @@ const App: React.FC = () => {
                 {t.sections[id]}
               </a>
             ))}
+            <a href="blog/index.html" className="rounded-full px-3 py-1.5 text-[13.5px] text-muted transition-colors hover:text-ink">
+              Blog
+            </a>
           </nav>
           <Controls
             lang={lang}
@@ -702,9 +705,14 @@ const App: React.FC = () => {
           <span>
             © {new Date().getFullYear()} Dinesh Gangatharan · {t.ui.footer}
           </span>
-          <a href="#top" className="transition-colors hover:text-ink print-hidden">
-            ↑ Top
-          </a>
+          <span className="flex gap-5 print-hidden">
+            <a href="blog/index.html" className="transition-colors hover:text-ink">
+              Blog
+            </a>
+            <a href="#top" className="transition-colors hover:text-ink">
+              ↑ Top
+            </a>
+          </span>
         </footer>
       </main>
     </div>

@@ -129,6 +129,7 @@ export const content: Record<Language, Translations> = {
           'Accessibility audits with real TalkBack',
         ],
         tags: ['Kotlin', 'MCP', 'Android · iOS', 'React Native'],
+        link: { label: 'Blog post', url: 'blog/tests-in-plain-english.html' },
       },
       {
         id: 'agent-board',
@@ -294,6 +295,7 @@ export const content: Record<Language, Translations> = {
           'Barrierefreiheitsprüfungen mit echtem TalkBack',
         ],
         tags: ['Kotlin', 'MCP', 'Android · iOS', 'React Native'],
+        link: { label: 'Blogartikel (EN)', url: 'blog/tests-in-plain-english.html' },
       },
       {
         id: 'agent-board',
