@@ -26,7 +26,7 @@ $('summary').textContent =
   `and only one of those days before 29 September.`;
 $('method').textContent =
   'Counts cover commits on the main branch of eight repositories up to 30 December 2026, without merge commits and bots. ' +
-  'Private repositories contribute dates and counts only. My day job isn\'t part of this archive.';
+  'From private repositories the chart takes only dates and counts, and I chose and wrote their stories myself. My day job isn\'t part of this archive.';
 
 /* Chart */
 let today = 365;
@@ -62,12 +62,13 @@ function draw() {
     parts.push('</g>');
   });
   if (today < 365) parts.push(`<line x1="${x(today)}" x2="${x(today)}" y1="0" y2="${h - 24}" stroke="var(--on)" stroke-width="2"/>`);
-  box.innerHTML = `<svg height="${h}" role="img" aria-label="Commits per day in 2026 for seven side projects. Almost all of them fall between 29 September and 30 December.">${parts.join('')}</svg>`;
+  box.innerHTML = `<svg height="${h}" role="img" aria-label="Commits per day in 2026 for seven side projects. Almost all of them fall between 29 September and 30 December. The slider below steps through the days.">${parts.join('')}</svg>`;
 
   const past = stops.filter((s) => dayOf(s.date) <= today);
   const last = past.at(-1);
   const started = tracks.filter((t) => dots.find((d) => d.track === t.id).day <= today).length;
   const count = total(1, today);
+  $('day').setAttribute('aria-valuetext', `${fmt(today)}, ${plural(count, 'commit')} so far${last ? `. Latest moment: ${last.title}` : ''}`);
   $('readout').innerHTML = `<b>${fmt(today)}</b>: ${count ? `${plural(count, 'commit')} in ${plural(started, 'project')} so far.` : 'nothing yet.'}` +
     (last ? ` Latest moment: <a href="#${last.id}">${esc(last.title)}</a>` : '');
 }

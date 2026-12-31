@@ -17,8 +17,8 @@ stops.forEach((s, i) => {
 for (const [track, days] of Object.entries(commits)) {
   if (!trackIds.has(track)) errors.push(`commits.json: unknown project ${track}`);
   for (const [day, n] of Object.entries(days)) {
-    // Dates and counts are the only things commits.json may hold.
-    if (!/^2026-\d\d-\d\d$/.test(day) || !Number.isInteger(n)) errors.push(`commits.json: unexpected entry ${track}/${day}`);
+    // Dates and positive counts are the only things commits.json may hold.
+    if (!/^2026-\d\d-\d\d$/.test(day) || !Number.isInteger(n) || n < 1) errors.push(`commits.json: unexpected entry ${track}/${day}`);
   }
 }
 for (const t of tracks) {

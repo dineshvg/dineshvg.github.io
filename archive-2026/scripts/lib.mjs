@@ -27,3 +27,9 @@ export function problems(answer, allowed, textById) {
   if (invented.length) found.push(`numbers not in the sources: ${invented.join(', ')}`);
   return found;
 }
+
+// The earlier answer to a question, if it still passes the check.
+export function keepOld(question, previous, textById) {
+  const old = previous.find((a) => a.question === question);
+  return old && !problems(old, Object.keys(textById), textById).length ? old : null;
+}

@@ -1,13 +1,13 @@
 name: Update 2026 archive answers
 
 # Started by hand. Gemini writes the answers and related links for /2026,
-# the checks run, and the result is committed and deployed.
+# the checks run, and the result goes to a branch for review.
+# main only accepts updates from the owner, so this never pushes there.
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   enrich:
@@ -28,15 +28,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: npm run enrich
       - run: npm run check
-      - name: Commit the result and deploy
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Push the result to a branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ../public/2026/data/ai.json
-          git diff --cached --quiet && exit 0
+          if git diff --cached --quiet; then
+            echo "The answers did not change." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git commit -m "Update 2026 archive answers"
-          git push
-          # A push made with this token doesn't start other workflows.
-          gh workflow run deploy.yml --ref main
+          git push --force origin HEAD:refs/heads/archive-2026-answers
+          echo "[Review and open a pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...archive-2026-answers?expand=1)" >> "$GITHUB_STEP_SUMMARY"

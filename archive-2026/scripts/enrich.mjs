@@ -3,8 +3,8 @@
 // 2. Links each moment to its closest moments from other projects.
 // 3. Lets Gemini answer each question from the closest moments only.
 import { GoogleGenAI } from '@google/genai';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { nearest, problems, stopText } from './lib.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { keepOld, nearest, problems, stopText } from './lib.mjs';
 
 const MODEL = process.env.GEMINI_MODEL ?? 'gemini-helium';
 const EMBEDDER = process.env.GEMINI_EMBEDDER ?? 'gemini-embedding-2';
@@ -14,6 +14,8 @@ if (!apiKey) throw new Error('Set GEMINI_API_KEY. Create a key at https://aistud
 const client = new GoogleGenAI({ apiKey, ...(baseUrl && { httpOptions: { baseUrl } }) });
 const { tracks, stops } = JSON.parse(readFileSync('../public/2026/data/stops.json', 'utf8'));
 const questions = JSON.parse(readFileSync('questions.json', 'utf8'));
+const OUT = '../public/2026/data/ai.json';
+const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).answers : [];
 const textById = Object.fromEntries(stops.map((s) => [s.id, stopText(s, tracks)]));
 
 async function embed(contents) {
@@ -43,10 +45,12 @@ const schema = {
 };
 
 const answers = [];
+let fresh = 0;
 for (const question of questions) {
   const ids = nearest(await embed(`task: question answering | query: ${question}`), documents, 5);
   const context = ids.map((id) => `[${id}] ${textById[id]}`).join('\n');
   let feedback = '';
+  let accepted = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     const interaction = await client.interactions.create({
       model: MODEL,
@@ -56,11 +60,15 @@ for (const question of questions) {
     });
     const result = JSON.parse(interaction.output_text);
     const wrong = problems(result, ids, textById);
-    if (!wrong.length) { answers.push({ question, ...result }); break; }
+    if (!wrong.length) { accepted = { question, ...result }; fresh++; break; }
     console.warn(`Rejected answer ${attempt} to "${question}": ${wrong.join('; ')}`);
     feedback = `\nYour last answer was rejected: ${wrong.join('; ')}.`;
   }
+  // Fall back to the answer already on the page if it still matches the moments.
+  accepted ??= keepOld(question, previous, textById);
+  if (accepted) answers.push(accepted);
 }
 
-writeFileSync('../public/2026/data/ai.json', JSON.stringify({ model: MODEL, embedder: EMBEDDER, related, answers }, null, 1) + '\n');
-console.log(`Wrote ${answers.length} of ${questions.length} answers and links for ${stops.length} moments.`);
+if (!fresh) throw new Error('Gemini gave no usable answer. ai.json was not changed.');
+writeFileSync(OUT, JSON.stringify({ model: MODEL, embedder: EMBEDDER, related, answers }, null, 1) + '\n');
+console.log(`Wrote ${answers.length} of ${questions.length} answers (${fresh} new) and links for ${stops.length} moments.`);

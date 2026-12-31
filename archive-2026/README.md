@@ -9,10 +9,10 @@ The page is live at [dineshvg.github.io/2026](https://dineshvg.github.io/2026/).
 
 | Part | What it does |
 |---|---|
-| `scripts/collect.mjs` | Counts commits per day in local clones. Writes dates and counts only, so private repositories stay private |
-| `../public/2026/data/stops.json` | The moments, written by hand |
+| `scripts/collect.mjs` | Counts commits per day in local clones. Writes dates and counts only, never messages, authors or paths |
+| `../public/2026/data/stops.json` | The moments, written by hand. They are public, including the ones about private projects |
 | `scripts/enrich.mjs` | Uses Gemini at build time to link related moments and answer the questions in `questions.json` |
-| `scripts/check.mjs` | Fails if a moment has no matching commit, or if `commits.json` holds anything besides dates and counts |
+| `scripts/check.mjs` | Fails if a moment has no matching commit, or if `commits.json` holds anything besides dates and positive counts |
 | `../public/2026/` | The page. Plain HTML, CSS and JavaScript, with no build step, tracking or external requests |
 
 ## Run it
@@ -34,7 +34,8 @@ GEMINI_API_KEY=... npm run enrich
 ```
 
 Or add `GEMINI_API_KEY` as a repository secret and start the "Update 2026 archive answers" workflow by hand.
-It commits the answers and deploys the site.
+It pushes the answers to the branch `archive-2026-answers`. Open a pull request from it, read the answers and merge.
+The texts sent to Gemini are the moments that are already on the page.
 The key is only used while building and never reaches the page.
 
 ## Make your own
