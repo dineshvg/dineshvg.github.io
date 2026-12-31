@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My 2026, in commits</title>
+<meta name="claude:search" content="A personal archive of one developer's 2026: a chart of every side-project commit across seven projects, a slider that plays through the year, and a filterable timeline of fifteen moments. Yellow and dark violet, like tactile paving in a station.">
+<meta name="description" content="Seven side projects, one long silence and the commits that ended it. Dinesh Gangatharan's archive of 2026.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23ffc526'/%3E%3Ccircle cx='4' cy='4' r='2.4' fill='%23241536'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1>My 2026 stayed quiet until the last days of September</h1>
+      <p id="summary">Each circle is a day with commits to one of my side projects. Bigger circles mean more commits.</p>
+    </div>
+    <div id="chart"></div>
+    <div class="scrub">
+      <button id="play" type="button">Play the year</button>
+      <input id="day" type="range" min="1" max="365" value="365" aria-label="Day of the year">
+    </div>
+    <p id="readout"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="ask" hidden>
+    <h2>Ask my 2026</h2>
+    <p class="note" id="asknote"></p>
+    <div class="chips" id="questions"></div>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>What happened</h2>
+    <div class="tools">
+      <div class="chips" id="filters" role="group" aria-label="Filter by project"></div>
+      <input id="find" type="search" placeholder="Search the moments" aria-label="Search the moments">
+    </div>
+    <ol id="stops"></ol>
+    <p id="none" hidden>No moment matches. Clear the search or choose another project.</p>
+  </section>
+
+  <section class="speed">
+    <h2>Did Agent Board make me faster?</h2>
+    <p>It feels like it: my speed went up, and the way I work changed. The commits point the same way.</p>
+    <div id="bars"></div>
+    <p>Commits measure pace and say nothing about value. Most of those late commits went to one app that had been waiting for a month, and the board had begun as .log files before it went public. So the chart fits my story, but it doesn't prove it.</p>
+  </section>
+
+  <section>
+    <h2>Left open for 2027</h2>
+    <ul class="open">
+      <li><b>Glasgang</b> is still private. I've decided it will be open source, but the licence isn't chosen.</li>
+      <li><b>Semantic Search</b> should be on Google Play.</li>
+      <li><b>Tastgang</b> has to go live.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p id="method"></p>
+  <p>Made by <a href="https://dineshvg.github.io/">Dinesh Gangatharan</a> in Stuttgart. Set in Atkinson Hyperlegible Next, a typeface from the Braille Institute made for readers with low vision.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
