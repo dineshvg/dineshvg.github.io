@@ -1,0 +1,98 @@
+{
+  "tracks": [
+    { "id": "website", "name": "Website", "what": "Portfolio and devlog", "url": "https://dineshvg.github.io/" },
+    { "id": "glasgang", "name": "Conduit, now Glasgang", "what": "Mobile app tests in plain English", "private": true },
+    { "id": "health", "name": "Health plan app", "what": "An agent skill that builds a plan and a phone app", "url": "https://github.com/dineshvg/health-plan-app" },
+    { "id": "shade", "name": "Shade", "what": "A macOS panel for notes, terminals and agents", "url": "https://github.com/dineshvg/Shade" },
+    { "id": "search", "name": "Semantic Search", "what": "On-device file search for Android", "private": true },
+    { "id": "tastgang", "name": "Tastgang", "what": "Accessibility checks for apps", "private": true },
+    { "id": "board", "name": "Agent Board", "what": "Coordination for several coding agents", "url": "https://github.com/dineshvg/agent-board" }
+  ],
+  "stops": [
+    {
+      "id": "website-day", "date": "2026-06-11", "track": "website",
+      "title": "One day of commits, then silence",
+      "text": "I built my portfolio site in a single day, in English and German, with a light and a dark theme. Then I didn't commit to a side project again until the end of September."
+    },
+    {
+      "id": "conduit-start", "date": "2026-09-30", "track": "glasgang",
+      "title": "Conduit gets its first commit",
+      "text": "I wanted an AI agent to be able to drive a real Android phone, so I started an MCP server for it and called it Conduit. I kept the repository private. Both of those choices come back later."
+    },
+    {
+      "id": "health-plan", "date": "2026-10-03", "track": "health",
+      "title": "I asked for a health plan and got an app",
+      "text": "An agent skill that turns a conversation about your goals into meal and training plans, a tracker and an installable phone app. I wrote an article about how it came to be.",
+      "link": { "label": "Try the demo", "url": "https://dineshvg.github.io/health-plan-app/" }
+    },
+    {
+      "id": "record-replay", "date": "2026-10-08", "track": "glasgang",
+      "title": "Think once, replay for free",
+      "text": "Conduit learned to record a passing test and replay it without a model or tokens. The model is only needed again when a step breaks."
+    },
+    {
+      "id": "shade-day", "date": "2026-10-26", "track": "shade",
+      "title": "A notes panel turns into a safe place for agents",
+      "text": "Shade started as notes that drop down from the top of the Mac screen. By the end of the day it had terminals, a sandbox for coding agents and a view of the calls those agents make.",
+      "link": { "label": "Read the devlog post", "url": "https://dineshvg.github.io/blog/shade.html" }
+    },
+    {
+      "id": "sabotage", "date": "2026-10-30", "track": "glasgang",
+      "title": "I broke my own app on purpose",
+      "text": "To find out whether the test tool could be trusted, I built a sample app with deliberate bugs. The first replay run got 9 of 11 verdicts right. The tool was fine, but my test never looked at two of the things I had broken. With better checks it got 11 of 11.",
+      "lesson": "A clever driver can't rescue a lazy assertion.",
+      "link": { "label": "Read the devlog post", "url": "https://dineshvg.github.io/blog/tests-in-plain-english.html" }
+    },
+    {
+      "id": "shade-release", "date": "2026-11-12", "track": "shade",
+      "title": "Shade 1.0.0",
+      "text": "The first numbered release: notes, sandboxed terminals and agent traffic in one panel, open source under the MIT licence.",
+      "link": { "label": "Shade on GitHub", "url": "https://github.com/dineshvg/Shade" }
+    },
+    {
+      "id": "search-scaffold", "date": "2026-11-19", "track": "search",
+      "title": "One commit, then a month of nothing",
+      "text": "I set up an Android app that should find any file on your phone by what it means, with small language models running on the device. Then it sat untouched until 22 December."
+    },
+    {
+      "id": "rename", "date": "2026-12-08", "track": "glasgang",
+      "title": "Conduit becomes Glasgang",
+      "text": "After ten weeks of building, I noticed how many repositories already use the name Conduit. Glasgang is German for a glass corridor. Everything had to be renamed and moved to a new repository.",
+      "lesson": "I got the name wrong, and I still kept the project private. In public, the clash might have come up much sooner."
+    },
+    {
+      "id": "tastgang-page", "date": "2026-12-22", "track": "tastgang",
+      "title": "Tastgang branches off",
+      "text": "A separate product built on Glasgang: accessibility checks for apps under the BFSG, the German law on accessible products and services. One commit so far, and it isn't live yet."
+    },
+    {
+      "id": "board-public", "date": "2026-12-23", "track": "board",
+      "title": "Agent Board goes public and changes how I work",
+      "text": "Two coding agents wanted the same emulator, and neither result meant anything. I started with shared .log files and ended with a small local server where agents lock devices, claim tasks and hand over work.",
+      "lesson": "It changed how I work, and my speed went up with it.",
+      "link": { "label": "Visit Agent Board", "url": "https://dineshvg-agent-board.pages.dev/" }
+    },
+    {
+      "id": "search-wakes", "date": "2026-12-23", "track": "search",
+      "title": "The sleeping app wakes up",
+      "text": "On the day Agent Board went public, Semantic Search had its busiest day: a redesign, 13 languages, and a chat that answers questions about your files and cites the passages it used. It all runs on the phone."
+    },
+    {
+      "id": "board-handoff", "date": "2026-12-28", "track": "board",
+      "title": "Agents learn to queue",
+      "text": "Agents can now wait their turn for a busy device, get a warning before editing a file another agent has claimed, and leave a note of what is left when they reach a usage limit.",
+      "link": { "label": "Read the devlog post", "url": "https://dineshvg.github.io/blog/agent-board.html" }
+    },
+    {
+      "id": "devlog", "date": "2026-12-29", "track": "website",
+      "title": "I start writing it down",
+      "text": "Three short posts went up on my new devlog, about Shade, Agent Board and testing with plain English.",
+      "link": { "label": "Open the devlog", "url": "https://dineshvg.github.io/blog/" }
+    },
+    {
+      "id": "search-last", "date": "2026-12-30", "track": "search",
+      "title": "The last commits of the year",
+      "text": "Semantic Search learned to find voice notes by what was said, spot duplicate files and suggest better names for files like scan_0043.pdf. It is still a test version."
+    }
+  ]
+}
